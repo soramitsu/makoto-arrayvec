@@ -1,0 +1,49 @@
+fn word() -> Option<usize> uses io {
+    let low = match read_byte() { Some(v) => v, None => { return None; } };
+    let high = match read_byte() { Some(v) => v, None => { return None; } };
+    Some((low as usize) | ((high as usize) << 8))
+}
+
+fn main() -> u8 uses io {
+    let mut src = [0u8; 1500];
+    let mut k: usize = 0;
+    while k < src.len() decreases src.len() - k { src[k] = (k % 251) as u8; k += 1; }
+    let runs = match read_byte() { Some(v) => v as usize, None => { return 1; } };
+    let mut run: usize = 0;
+    let mut comparisons: u64 = 0;
+    while run < runs decreases runs - run {
+        let capacity = match word() { Some(v) => v, None => { return 1; } };
+        let steps = match word() { Some(v) => v, None => { return 1; } };
+        let mut storage = [0u8; 1488];
+        if capacity > storage.len() { return 1; }
+        let mut vector = arrayvec::new(capacity);
+        let mut i: usize = 0;
+        while i < steps decreases steps - i {
+            let tag = match read_byte() { Some(v) => v, None => { return 1; } };
+            let at = match word() { Some(v) => v, None => { return 1; } };
+            let count = match word() { Some(v) => v, None => { return 1; } };
+            let mut value: u8 = 0;
+            let ok = match tag {
+                0u8 => { if at > 255 { return 1; } let pushed = arrayvec::try_push(&mut vector, &mut storage, at as u8); pushed },
+                1u8 => { let added = arrayvec::try_extend_from_slice(&mut vector, &mut storage, &src, at, count); added },
+                2u8 => { let last = arrayvec::pop(&mut vector, &storage); match last {Some(v) => {value = v; true}, None => false} },
+                3u8 => {arrayvec::truncate(&mut vector, at); true},
+                _ => { return 1; },
+            };
+            let accepted = read_byte();
+            let byte = read_byte();
+            let expected = word();
+            let n = arrayvec::len(&vector);
+            if accepted != Some(if ok {1u8} else {0u8}) || byte != Some(value) || expected != Some(n) { return 2; }
+            k = 0;
+            while k < n decreases n - k {
+                if read_byte() != Some(storage[k]) { return 3; }
+                k += 1;
+            }
+            i += 1; comparisons += 1;
+        }
+        run += 1;
+    }
+    if read_byte() != None { return 1; }
+    print_uint(comparisons); println(); 0
+}

@@ -1,0 +1,17 @@
+/// Initialized byte count in caller-owned fixed-capacity storage.
+#[derive(Copy)]
+pub struct Vector {
+    count: usize,
+    capacity: usize,
+}
+
+pub fn new(capacity: usize) -> Vector;
+pub fn len(v: &Vector) -> usize;
+
+/// Extend from exactly the supplied initialized source range. A refusal leaves
+/// both the destination storage and the vector length unchanged.
+pub fn try_extend_from_slice(v: &mut Vector, dst: &mut [u8], src: &[u8], start: usize, count: usize) -> bool;
+pub fn try_push(v: &mut Vector, dst: &mut [u8], byte: u8) -> bool;
+pub fn pop(v: &mut Vector, dst: &[u8]) -> Option<u8>;
+/// Retain at most the first count bytes.
+pub fn truncate(v: &mut Vector, count: usize);
