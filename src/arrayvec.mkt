@@ -13,6 +13,9 @@ pub fn try_extend_from_slice(v: &mut Vector, dst: &mut [u8], src: &[u8], start: 
     }
     let mut i: usize = 0;
     while i < count
+        invariant i <= count
+        invariant forall |j in 0..i| dst[v.count + j] == src[start + j]
+        invariant forall |j in 0..dst.len()| (j < v.count || v.count + i <= j) ==> dst[j] == old(dst)[j]
         decreases count - i
     {
         dst[v.count + i] = src[start + i];
@@ -23,9 +26,12 @@ pub fn try_extend_from_slice(v: &mut Vector, dst: &mut [u8], src: &[u8], start: 
 }
 
 pub fn try_push(v: &mut Vector, dst: &mut [u8], byte: u8) -> bool {
-    let element = [byte];
-    let pushed = try_extend_from_slice(&mut v, &mut dst, &element, 0, 1);
-    pushed
+    if v.count >= v.capacity || v.capacity > dst.len() {
+        return false;
+    }
+    dst[v.count] = byte;
+    v.count += 1;
+    true
 }
 
 pub fn pop(v: &mut Vector, dst: &[u8]) -> Option<u8> {
